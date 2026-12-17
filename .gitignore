@@ -1,0 +1,29 @@
+# 禁止将构建产物、安装包或源码文件误提交至公开软件发布仓库
+*.exe
+*.msi
+*.zip
+*.7z
+*.tar.gz
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.pdb
+
+# 防误提交源码
+*.rs
+*.ts
+*.js
+*.svelte
+*.toml
+Cargo.lock
+/crates/
+/apps/
+/target/
+/dist/
+/node_modules/
+
+# 密钥与系统杂项
+.env*
+.DS_Store
+Thumbs.db
