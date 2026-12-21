@@ -6,11 +6,11 @@
 
 > **一个探针，所有芯片；免改单片机固件，10 路 `float` 13.8 kHz+ 高速直采并直连任意 AI 模型。**
 
-**LinkStudio**（原 DAPLink Studio）是一款基于 **Rust + Tauri 2** 构建的现代化 Windows 嵌入式全能烧录、三合一终端、在线调试、免协议 SWD 波形采集与全平台 AI 协同上位机。
+**LinkStudio**（原 DAPLink Studio）是一款基于 **Rust + Tauri 2** 构建的现代化 **Windows / Linux x86_64** 嵌入式全能烧录、三合一终端、在线调试、免协议 SWD 波形采集与全平台 AI 协同上位机。
 
 本仓库为 **LinkStudio** 的官方软件发布仓库（GitHub 与 Gitee 双平台同步），提供官方发行版下载、版本更新日志、界面实拍与问题反馈（Issues）。
 
-> **发布说明**：本软件以 Windows 单文件绿色版形式免费提供个人、教学与工程研发使用，当前阶段**暂未公开源代码**，详细条款请参阅 [LICENSE](LICENSE)。
+> **发布说明**：本软件以 Windows 单文件绿色版（`.exe`）及 Linux x86_64 单体程序（`.AppImage` / 原生 ELF）形式免费提供个人、教学与工程研发使用，当前阶段**暂未公开源代码**，详细条款请参阅 [LICENSE](LICENSE)。
 
 ---
 
@@ -25,20 +25,30 @@
 
 ### 发行包说明
 - **`LinkStudio-<版本>.exe`**：Windows x64 单文件绿色便携版，内置图形界面与常用器件描述/烧录算法，**免安装、双击即用**。
-- **`dls-mcp.exe`**（可选）：配套标准 MCP（stdio）服务器，内置 21 个硬件操控与数据采集工具，供 AI 编程工具直接调用。
+- **`LinkStudio-<版本>-x86_64.AppImage`**：Linux x86_64 单体免安装桌面版（内置 Type-2 静态 FUSE3 运行时与 `--udev-rules` USB 权限规则导出），`chmod +x` 后直接运行。
+- **`LinkStudio-<版本>-linux-x86_64`**：Linux x86_64 纯单体 ELF 可执行文件，零 FUSE 依赖，适合极简桌面 / WSLg 环境直接运行。
+- **`dls-mcp.exe`**（可选）：Windows 配套标准 MCP（stdio）服务器，内置 21 个硬件操控与数据采集工具，供 AI 编程工具直接调用。
 - **`SHA256SUMS.txt`**：当次发布全部二进制文件的 SHA-256 校验值清单。
 
-### 完整性校验（PowerShell）
-下载后可在文件所在目录执行：
-```powershell
-Get-FileHash .\LinkStudio-<版本>.exe -Algorithm SHA256
-```
+### 完整性校验
+- **Windows（PowerShell）**：
+  ```powershell
+  Get-FileHash .\LinkStudio-<版本>.exe -Algorithm SHA256
+  ```
+- **Linux（Bash）**：
+  ```bash
+  sha256sum -c SHA256SUMS.txt --ignore-missing
+  ```
 核对输出哈希与同版本 Release 中的 `SHA256SUMS.txt` 一致即可。
 
 ### 运行环境要求
-- **操作系统**：Windows 10 / Windows 11（64 位 `x86_64`）
-- **运行组件**：Microsoft Edge WebView2 Runtime（Windows 11 默认内置）
-- **J-Link 可选依赖**：如需使用 SEGGER J-Link 探针，本机需已安装官方 J-Link 驱动软件包（软件启动时动态加载本机 `JLink_x64.dll`，不捆绑任何专有 DLL）
+- **Windows**：Windows 10 / Windows 11（64 位 `x86_64`），需 Microsoft Edge WebView2 Runtime（Win11 默认内置）；J-Link 需已安装官方软件包（动态加载本机 `JLink_x64.dll`）。
+- **Linux**：Ubuntu 22.04 / 24.04、Debian 12+、Fedora 36+、Arch 等主流 x86_64 桌面发行版（`GLIBC >= 2.34`，需系统具备 `libwebkit2gtk-4.1` / `gtk3`）；J-Link 动态加载本机 `libjlinkarm.so`（不捆绑任何专有库）。首次使用可一行导出并安装免 `sudo` 访问 USB 探针的 udev 规则：
+  ```bash
+  chmod +x LinkStudio-<版本>-x86_64.AppImage
+  ./LinkStudio-<版本>-x86_64.AppImage --udev-rules | sudo tee /etc/udev/rules.d/99-linkstudio-probes.rules >/dev/null
+  sudo udevadm control --reload-rules && sudo udevadm trigger
+  ```
 
 ---
 

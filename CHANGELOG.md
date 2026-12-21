@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+## [v0.2.37] - 2026-12-21
+
+### 核心更新（v0.2.37）
+- **新增 Linux x86_64 原生单体程序支持**：正式发布免安装单文件 **`LinkStudio-0.2.37-x86_64.AppImage`**（采用官方 Type-2 静态 FUSE3 运行时，兼容 Ubuntu 22.04/24.04、Debian 12+、Fedora、Arch 等主流发行版，内置 `.desktop`、图标及 `--udev-rules` 免 `sudo` USB 权限规则导出）与零 FUSE 依赖纯单体 ELF **`LinkStudio-0.2.37-linux-x86_64`**；完整打通 Linux 下 DAPLink（HID 静态 hidraw + Bulk）、ST-Link 原生 USB、SEGGER J-Link（POSIX `dlopen` 动态加载本机 `libjlinkarm.so`）及 XDG 规范配置目录
+- **修复 SEGGER / J-Link RTT 多通道（虚拟终端）无法区分问题**：在共享后端 `dls-rtt` 新增标准 `VirtualTerminalDemux` 状态机，完整解析 0 号上行缓冲中 `SEGGER_RTT_SetTerminal(0..15)` / `SEGGER_RTT_TerminalOut` 写入的 `0xFF + '0'..'9'|'A'..'F'` 切换控制序列；彻底消除日志正文开头的 `0`~`3` 乱码前缀，自动按 `T0`–`T15` 分色标注并在终端页与底部终端坞提供「全终端 / T0 / T1 / …」一键筛选，各虚拟终端独立行缓冲且断连后仍支持筛选历史日志
+- **升级 RTT 多物理上行缓冲与流式中文解码**：单次控制块刷新并发轮询全部已启用物理上行缓冲（全通道模式自动避开 `SysView` 缓冲，JustFloat 波形与 VOFA+ TCP 转发严格保持未修改原始字节流）；连接时自动从目标内存解析真实通道名 `sName`（修复 `CH0:CH0` 与未启用空槽位显示），新增流式 UTF-8 边界解码防止跨轮询拆包出现中文乱码，分屏视图同步支持 ANSI 彩色渲染；CLI 与 `dls-mcp` 同步复用同一套虚拟终端分流器
+
+### 发布附件
+- **`LinkStudio-0.2.37.exe`**：Windows x64 单文件绿色便携版（免安装、双击即用）
+- **`LinkStudio-0.2.37-x86_64.AppImage`**：Linux x86_64 单文件免安装桌面版（`chmod +x` 后直接运行，支持 `--udev-rules` 一键导出 USB 探针权限规则）
+- **`LinkStudio-0.2.37-linux-x86_64`**：Linux x86_64 纯单体 ELF 可执行文件（无 FUSE 依赖，适合极简桌面 / WSLg 环境）
+- **`dls-mcp.exe`**：Windows x64 配套标准 MCP (stdio) 服务器（内置 21 个硬件操控与数据采集工具，已同步 RTT 虚拟终端分流）
+- **`SHA256SUMS.txt`**：全部二进制附件的 SHA-256 完整性校验清单
+
 ## [v0.2.36] - 2026-12-18
 
 ### 核心更新（v0.2.31 – v0.2.36）
